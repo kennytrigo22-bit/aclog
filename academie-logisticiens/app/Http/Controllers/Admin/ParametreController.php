@@ -28,8 +28,12 @@ class ParametreController extends Controller
         ]);
 
         foreach ($request->parametres as $param) {
-            if (str_starts_with($param['cle'], 'chariow_')) {
+            if (in_array($param['cle'], ['chariow_actif', 'chariow_api_key', 'chariow_pulse_secret'], true)) {
                 continue; // reglages Chariow : formulaire dedie (secrets chiffres)
+            }
+            if ($param['cle'] === 'chariow_boutique_url') {
+                $url = rtrim(trim((string) ($param['valeur'] ?? '')), '/');
+                $param['valeur'] = preg_match('#^https://[^\s<>"]+$#', $url) ? $url : '';
             }
             Parametre::definir($param['cle'], $param['valeur'] ?? '');
         }

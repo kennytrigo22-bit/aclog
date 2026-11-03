@@ -203,7 +203,6 @@ class ChariowPaiementTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.chariow.update'), [
             'chariow_actif' => '1',
-            'chariow_boutique_url' => 'https://aclog.mychariow.com/',
             'chariow_api_key' => 'sk_live_abcdef123456',
             'chariow_pulse_secret' => 'whsec_zyx987',
         ])->assertRedirect();
@@ -227,6 +226,18 @@ class ChariowPaiementTest extends TestCase
 
     public function test_top_bar_shows_chariow_link_before_youtube(): void
     {
+        // Lien de la boutique : section Contact des parametres, comme YouTube et Facebook
+        $this->actingAs($this->admin())->post(route('admin.parametres.update'), ['parametres' => [
+            ['cle' => 'chariow_boutique_url', 'valeur' => ' https://aclog.mychariow.com/ '],
+        ]])->assertRedirect();
+        $this->assertSame('https://aclog.mychariow.com', Parametre::valeur('chariow_boutique_url'));
+        $this->get(route('admin.parametres'))->assertSee('Lien de la boutique Chariow');
+
+        // Une adresse non https (ou du code) n'est pas enregistree
+        $this->post(route('admin.parametres.update'), ['parametres' => [['cle' => 'chariow_boutique_url', 'valeur' => 'javascript:alert(1)']]]);
+        $this->assertSame('', Parametre::valeur('chariow_boutique_url'));
+        $this->assertStringContainsString('href="https://chariow.com"', $this->get('/')->getContent());
+
         Parametre::definir('chariow_boutique_url', 'https://aclog.mychariow.com');
 
         $html = $this->get('/')->assertOk()->getContent();

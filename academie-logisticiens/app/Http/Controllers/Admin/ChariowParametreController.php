@@ -14,19 +14,16 @@ class ChariowParametreController extends Controller
     {
         $data = $request->validate([
             'chariow_actif' => ['nullable', 'boolean'],
-            'chariow_boutique_url' => ['nullable', 'url:https', 'max:255'],
             'chariow_api_key' => ['nullable', 'string', 'max:255', 'regex:/^\S+$/'],
             'chariow_pulse_secret' => ['nullable', 'string', 'max:255', 'regex:/^\S+$/'],
             'effacer_api_key' => ['nullable', 'boolean'],
             'effacer_pulse_secret' => ['nullable', 'boolean'],
         ], [], [
-            'chariow_boutique_url' => 'adresse de la boutique',
             'chariow_api_key' => 'clé API',
             'chariow_pulse_secret' => 'secret de signature',
         ]);
 
         Parametre::definir('chariow_actif', $request->boolean('chariow_actif') ? '1' : '0');
-        Parametre::definir('chariow_boutique_url', rtrim((string) ($data['chariow_boutique_url'] ?? ''), '/'));
 
         // Champ laisse vide = valeur actuelle conservee (elle n'est jamais renvoyee dans le formulaire).
         foreach (['api_key', 'pulse_secret'] as $cle) {

@@ -22,6 +22,7 @@
             ['cle' => 'whatsapp_numero', 'description' => 'Numéro WhatsApp (chiffres uniquement, avec indicatif)', 'defaut' => '242068287915', 'aide' => 'Utilisé par les boutons WhatsApp du site.'],
             ['cle' => 'lien_youtube', 'description' => 'Lien de la chaîne YouTube', 'defaut' => 'https://www.youtube.com/@academiedeslogisticiensdid2613'],
             ['cle' => 'lien_facebook', 'description' => 'Lien de la page Facebook', 'defaut' => 'https://www.facebook.com/profile.php?id=100088676956387'],
+            ['cle' => 'chariow_boutique_url', 'description' => 'Lien de la boutique Chariow', 'defaut' => '', 'aide' => 'Lien de l\'icône Chariow (barre du haut et pied de page), ex : https://votre-boutique.mychariow.com. Vide : lien vers chariow.com.'],
         ],
         'Paiement Mobile Money' => [
             ['cle' => 'numero_paiement', 'description' => 'Numéro Mobile Money', 'defaut' => '+242 068 287 915'],
@@ -87,12 +88,7 @@
         </label>
         <p class="text-xs text-gray-400 -mt-2">S'applique aux formations dont le produit Chariow est renseigné (fiche de la formation, section « Chariow »). Les autres gardent le paiement Mobile Money avec capture.</p>
 
-        <div>
-            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Adresse de la boutique Chariow</label>
-            <input type="url" name="chariow_boutique_url" value="{{ old('chariow_boutique_url', \App\Models\Parametre::valeur('chariow_boutique_url', '')) }}" placeholder="https://votre-boutique.mychariow.com" class="{{ $inp }}">
-            <p class="text-xs text-gray-400 mt-0.5">Lien de l'icône Chariow dans la barre du haut du site.</p>
-            @error('chariow_boutique_url') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-        </div>
+        <p class="text-xs text-gray-400">Le lien de votre boutique (icône Chariow du site) se règle dans la section « Contact » ci-dessus, avec YouTube et Facebook.</p>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Clé API (recommandée)</label>
