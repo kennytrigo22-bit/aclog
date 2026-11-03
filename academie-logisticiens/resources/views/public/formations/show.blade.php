@@ -16,7 +16,7 @@
 <div class="phead"><div class="c fx">
 <div>
     <div class="bc"><a href="{{ route('home') }}">Accueil</a> › <a href="{{ route('formations.index') }}">Formations</a> › {{ $formation->titre }}</div>
-    <span class="kick">{{ ucfirst($formation->categorie) }} · {{ ucfirst($formation->niveau) }}@if($formation->is_featured) · Populaire @endif</span>
+    <span class="kick">{{ $formation->categorie_nom }} · {{ ucfirst($formation->niveau) }}@if($formation->is_featured) · Populaire @endif</span>
     <h1 style="margin-top:14px">{{ $formation->titre }}</h1>
     <p>{{ $formation->description }}</p>
     <div class="meta-l">
@@ -30,7 +30,7 @@
 <div class="buy">
     <img src="{{ $formation->image_url }}" alt="{{ $formation->titre }}">
     <div><span class="pz">{{ number_format($formation->prix_effectif, 0, ',', ' ') }} <small>FCFA</small></span>@if($formation->promo_active && $formation->prix_promo)<span class="old">{{ number_format($formation->prix, 0, ',', ' ') }}</span>@endif</div>
-    <ul><li>Accès à vie aux cours</li><li>Certificat vérifiable par QR Code</li><li>Support pédagogique</li><li>Paiement MTN / Airtel Money</li></ul>
+    <ul><li>Accès à vie aux cours</li><li>Certificat vérifiable par QR Code</li><li>Support pédagogique</li><li>Paiement en ligne, tous pays</li></ul>
     @auth
     <a class="btn gold" href="{{ route('apprenant.paiement.initier', $formation) }}">💳 S'inscrire à cette formation</a>
     @else
@@ -69,7 +69,7 @@
 <aside class="fx-side">
     <div class="card info"><div class="ico">ℹ️</div><h3>Informations</h3>
         <dl>
-            <div><dt>Catégorie</dt><dd>{{ $formation->categorie }}</dd></div>
+            <div><dt>Catégorie</dt><dd>{{ $formation->categorie_nom }}</dd></div>
             <div><dt>Niveau</dt><dd>{{ $formation->niveau }}</dd></div>
             <div><dt>Durée</dt><dd>{{ $formation->duree_heures ? $formation->duree_heures . ' h' : '2 mois' }}</dd></div>
             <div><dt>Modules</dt><dd>{{ $formation->modules->count() }}</dd></div>
@@ -78,7 +78,7 @@
             <div><dt>Certificat</dt><dd>PDF + QR Code</dd></div>
         </dl>
     </div>
-    <div class="card"><div class="ico">📲</div><h3>Paiement sécurisé</h3><p>Réglez par <strong>MTN Mobile Money</strong> ou <strong>Airtel Money</strong>. Une question ? <a class="go" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Bonjour CABINET ACLOG, une question sur la formation « ' . $formation->titre . ' ».') }}" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp →</a></p></div>
+    <div class="card"><div class="ico">📲</div><h3>Paiement sécurisé</h3><p>Réglez en ligne sur <strong>Chariow</strong> (Mobile Money, carte bancaire…) depuis tous les pays : l'accès est débloqué automatiquement. Une question ? <a class="go" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Bonjour CABINET ACLOG, une question sur la formation « ' . $formation->titre . ' ».') }}" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp →</a></p></div>
 </aside>
 </div></section>
 </div>

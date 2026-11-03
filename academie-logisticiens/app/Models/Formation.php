@@ -4,7 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Formation extends Model
@@ -15,6 +17,7 @@ class Formation extends Model
         'titre', 'slug', 'description', 'programme', 'categorie', 'niveau',
         'prix', 'prix_promo', 'promo_active', 'duree_heures', 'image',
         'video_intro', 'is_published', 'is_featured', 'badge', 'ordre',
+        'chariow_product_id', 'chariow_url',
     ];
 
     protected function casts(): array
@@ -45,6 +48,34 @@ class Formation extends Model
     public function ressources(): HasMany
     {
         return $this->hasMany(FormationRessource::class)->orderBy('ordre');
+    }
+
+    /** Fiches et contenus HTML (hors supports de cours telechargeables). */
+    public function fiches(): HasMany
+    {
+        return $this->ressources()->where('type', '!=', FormationRessource::SUPPORT);
+    }
+
+    /** Supports de cours (PDF, Word, PowerPoint, video...) que l'apprenant peut telecharger. */
+    public function supports(): HasMany
+    {
+        return $this->ressources()->where('type', FormationRessource::SUPPORT);
+    }
+
+    public function categorieRef(): BelongsTo
+    {
+        return $this->belongsTo(Categorie::class, 'categorie', 'cle');
+    }
+
+    public function getCategorieNomAttribute(): string
+    {
+        return $this->categorieRef?->nom ?? Str::ucfirst((string) $this->categorie);
+    }
+
+    /** Vendue via Chariow : un identifiant produit (API) ou un lien de paiement est renseigne. */
+    public function estSurChariow(): bool
+    {
+        return filled($this->chariow_product_id) || filled($this->chariow_url);
     }
 
     public function examens(): HasMany

@@ -17,7 +17,14 @@
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Catégorie *</label>
-                <input type="text" name="categorie" value="{{ old('categorie', $formation->categorie) }}" required class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-darker text-sm focus:ring-accent-500 focus:border-accent-500" placeholder="logistique, douane, commerce...">
+                <select name="categorie" required class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-darker text-sm focus:ring-accent-500 focus:border-accent-500">
+                    <option value="">Choisir…</option>
+                    @foreach($categories as $cat)
+                    <option value="{{ $cat->cle }}" @selected(old('categorie', $formation->categorie) === $cat->cle)>{{ $cat->nom }}</option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-400 mt-1">Gérer la liste : <a href="{{ route('admin.parametres') }}#categories" class="underline hover:text-primary-700">Paramètres › Catégories</a></p>
+                @error('categorie')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Niveau *</label>
@@ -74,6 +81,27 @@
             <input type="checkbox" name="promo_active" value="1" {{ old('promo_active', $formation->promo_active) ? 'checked' : '' }} class="text-accent-500 focus:ring-accent-500 rounded">
             <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Promotion active</span>
         </label>
+    </div>
+
+    <div class="bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm space-y-4">
+        <div class="border-b dark:border-gray-800 pb-3">
+            <h2 class="font-heading font-bold text-primary-700 dark:text-white">Chariow (paiement en ligne)</h2>
+            <p class="text-xs text-gray-400 mt-1">Créez d'abord ce produit sur Chariow (même nom, même prix), puis renseignez-le ici. Laisser vide : la formation se paie par Mobile Money avec capture.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Identifiant du produit Chariow</label>
+                <input type="text" name="chariow_product_id" value="{{ old('chariow_product_id', $formation->chariow_product_id) }}" placeholder="prd_abc123" class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-darker text-sm font-mono focus:ring-accent-500 focus:border-accent-500">
+                <p class="text-xs text-gray-400 mt-1">Commence par « prd_ » (visible dans l'adresse du produit sur Chariow). Sert à relier chaque vente à cette formation.</p>
+                @error('chariow_product_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Lien de paiement du produit</label>
+                <input type="url" name="chariow_url" value="{{ old('chariow_url', $formation->chariow_url) }}" placeholder="https://votre-boutique.mychariow.com/prd_abc123/checkout" class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-darker text-sm focus:ring-accent-500 focus:border-accent-500">
+                <p class="text-xs text-gray-400 mt-1">Utilisé si aucune clé API n'est enregistrée dans les paramètres.</p>
+                @error('chariow_url')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+        </div>
     </div>
 
     <div class="bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm space-y-4">

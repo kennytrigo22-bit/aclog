@@ -27,6 +27,7 @@ class AdminAccessTest extends TestCase
     /** @return array<string,mixed> valeurs de parametres d'URL reelles */
     private function params(): array
     {
+        \Illuminate\Support\Facades\Storage::fake('local');
         $f = $this->formationComplete();
         $learner = $this->apprenant();
         $parcours = $this->parcours();
@@ -50,6 +51,9 @@ class AdminAccessTest extends TestCase
             'formation' => $f['formation']->slug,
             'certificat' => $certificat->id,
             'temoignage' => \App\Models\Temoignage::create(['citation' => 'Citation', 'nom' => 'Nom Test'])->id,
+            'ressource' => \App\Models\FormationRessource::enregistrerSupport($f['formation'], \Illuminate\Http\UploadedFile::fake()->create('support.pdf', 5, 'application/pdf'))->id,
+            'categorie' => \App\Models\Categorie::firstOrFail()->id,
+            'pulse' => \App\Models\ChariowPulse::create(['delivery_id' => 'dlv_acces', 'evenement' => 'successful.sale', 'statut' => 'non_rapproche'])->id,
             'module' => $f['modules'][0]->id,
             'lecon' => $f['lecons'][0]->id,
             'quiz' => $f['quizzes'][0]->id,

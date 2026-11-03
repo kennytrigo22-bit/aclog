@@ -15,7 +15,7 @@ class ContenuController extends Controller
 {
     public function show(Formation $formation)
     {
-        $formation->load(['modules.lecons', 'modules.quiz.questions.reponses']);
+        $formation->load(['modules.lecons', 'modules.quiz.questions.reponses', 'supports']);
         return view('admin.formations.contenu', compact('formation'));
     }
 

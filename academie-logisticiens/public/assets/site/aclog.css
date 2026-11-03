@@ -442,3 +442,10 @@ h1,h2,h3,h4{overflow-wrap:anywhere}
 .verif-info dl div{flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 .verif-info dd{text-align:left}
 }
+.ann-fl{display:inline-block;width:32px;height:24px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px rgba(10,42,82,.15);vertical-align:middle}
+.verif-pays{display:inline-flex;align-items:center;gap:8px}
+.verif-pays .ann-fl{width:24px;height:18px}
+.tsoc .ch,.soc .ch,footer .soc .ch{background:#fff}
+.tsoc .ch svg{width:16px;height:16px}
+.soc .ch svg{width:21px;height:21px}
+.soc .ch:hover{background:#fff}

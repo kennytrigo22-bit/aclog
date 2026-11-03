@@ -124,7 +124,7 @@ class PublicSiteTest extends TestCase
         $u = $this->apprenant(['name' => 'Titulaire']);
         $this->certificat($u, $f, ['code_verification' => 'ABCD1234-EFGH5678']);
 
-        $this->get('/certificat/verifier/ABCD1234-EFGH5678')->assertOk()->assertSee('Certificat Authentique')->assertSee('Formation Certifiee');
+        $this->get('/certificat/verifier/ABCD1234-EFGH5678')->assertOk()->assertSee('Certificat de fin de formation authentique')->assertSee('Formation Certifiee');
         $this->get('/certificat/verifier/NOPE')->assertOk()->assertSee('Certificat non trouvé');
     }
 

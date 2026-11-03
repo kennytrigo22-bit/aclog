@@ -2,19 +2,23 @@
 
 namespace App\Support;
 
+use App\Models\Categorie;
 use App\Models\Formation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Catalogue public : les formations publiees en base, rangees dans les filieres de config/catalogue.php.
+ * Catalogue public : les formations publiees en base, rangees dans les categories gerees par l'admin (Parametres).
  */
 class Catalogue
 {
     /** @param Collection<int, Formation> $formations formations publiees a afficher */
     public static function filieres(Collection $formations): array
     {
-        $filieres = config('catalogue', []);
+        $filieres = Categorie::ordonnees()->map(fn (Categorie $c) => ['cle' => $c->cle, 'nom' => $c->nom, 'couleur' => $c->couleur])->all();
+        if ($filieres === []) {
+            $filieres = [['cle' => '', 'nom' => 'Formations', 'couleur' => '#0E3A6B']];
+        }
         $index = collect($filieres)->pluck('cle')->flip();
 
         foreach ($filieres as $gi => $g) {

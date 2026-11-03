@@ -27,6 +27,51 @@
         </div>
     </div>
 
+    {{-- Supports de cours telechargeables (sans analyse IA) --}}
+    <div id="supports" class="bg-white dark:bg-surface-dark rounded-xl p-5 shadow-sm scroll-mt-20" x-data="{ ouvert: {{ $formation->supports->isEmpty() || $errors->has('fichiers') || $errors->has('fichiers.*') ? 'true' : 'false' }} }">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h3 class="font-heading font-bold text-primary-700 dark:text-white">Supports de cours <span class="text-sm font-normal text-gray-400">({{ $formation->supports->count() }})</span></h3>
+                <p class="text-xs text-gray-400">PDF, Word, PowerPoint, vidéos… déposés tels quels : les apprenants inscrits peuvent les télécharger pour les consulter hors ligne.</p>
+            </div>
+            <button type="button" @click="ouvert = !ouvert" class="px-4 py-2 rounded-lg bg-accent-500 text-primary-700 text-sm font-bold hover:bg-accent-400 transition">+ Ajouter des supports</button>
+        </div>
+
+        <form x-show="ouvert" x-cloak method="POST" action="{{ route('admin.supports.store', $formation) }}" enctype="multipart/form-data" class="mt-4 p-4 rounded-lg bg-surface-light dark:bg-surface-darker space-y-3" x-data="{ envoi: false }" @submit="envoi = true">
+            @csrf
+            <input type="file" name="fichiers[]" multiple required accept=".{{ implode(',.', \App\Models\FormationRessource::EXTENSIONS_SUPPORT) }}" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary-700 file:text-white file:font-semibold file:cursor-pointer hover:file:bg-primary-500">
+            <input type="text" name="titre" maxlength="255" placeholder="Titre affiché (facultatif, pour un seul fichier — sinon le nom du fichier)" class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-dark text-sm focus:ring-accent-500 focus:border-accent-500">
+            <p class="text-xs text-gray-400">Jusqu'à 20 fichiers à la fois, 500 Mo maximum chacun (dans la limite autorisée par l'hébergement : {{ ini_get('upload_max_filesize') }} par fichier, {{ ini_get('post_max_size') }} par envoi).</p>
+            @error('fichiers')<p class="text-red-500 text-xs">{{ $message }}</p>@enderror
+            @foreach($errors->get('fichiers.*') as $messages)<p class="text-red-500 text-xs">{{ $messages[0] }}</p>@endforeach
+            <button type="submit" :disabled="envoi" class="px-5 py-2 rounded-lg bg-primary-700 text-white text-sm font-bold hover:bg-primary-500 transition disabled:opacity-50"><span x-text="envoi ? 'Envoi en cours…' : 'Envoyer'">Envoyer</span></button>
+        </form>
+
+        @if($formation->supports->isNotEmpty())
+        <ul class="mt-4 divide-y divide-gray-100 dark:divide-gray-800">
+            @foreach($formation->supports as $support)
+            <li class="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                <span class="shrink-0 w-20 text-center px-2 py-1 rounded-md text-[11px] font-bold uppercase bg-primary-700/10 text-primary-700 dark:bg-white/10 dark:text-white">{{ $support->genre }}</span>
+                <form method="POST" action="{{ route('admin.supports.update', $support) }}" class="flex-1 min-w-0 flex gap-2">
+                    @csrf @method('PATCH')
+                    <input type="text" name="titre" value="{{ $support->titre }}" required maxlength="255" aria-label="Titre du support" class="flex-1 min-w-0 rounded-lg border-gray-200 dark:border-gray-700 dark:bg-surface-darker text-sm focus:ring-accent-500 focus:border-accent-500">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-gray-800 hover:bg-gray-200">Renommer</button>
+                </form>
+                <div class="flex items-center gap-2 shrink-0 text-xs text-gray-400">
+                    <span class="truncate max-w-[10rem]" title="{{ $support->nom_fichier }}">{{ $support->nom_fichier }}</span>
+                    @if($support->taille_lisible)<span>· {{ $support->taille_lisible }}</span>@endif
+                    <a href="{{ route('admin.supports.telecharger', $support) }}" class="px-3 py-1.5 rounded-lg font-semibold text-primary-700 dark:text-accent-400 hover:bg-gray-100 dark:hover:bg-gray-800">Télécharger</a>
+                    <form method="POST" action="{{ route('admin.supports.destroy', $support) }}" onsubmit="return confirm('Supprimer ce support ? Les apprenants ne pourront plus le télécharger.')">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="px-3 py-1.5 rounded-lg font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">Supprimer</button>
+                    </form>
+                </div>
+            </li>
+            @endforeach
+        </ul>
+        @endif
+    </div>
+
     {{-- Statistiques --}}
     <div class="grid grid-cols-3 gap-4">
         <div class="bg-white dark:bg-surface-dark rounded-xl p-4 shadow-sm text-center">

@@ -50,8 +50,8 @@
             <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Catégorie *</label>
             <select name="categorie" class="w-full rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-darker text-sm focus:ring-accent-500 focus:border-accent-500">
                 <option value="">- Sélectionner -</option>
-                @foreach($categories as $cat)
-                <option value="{{ $cat }}" {{ old('categorie', $promo->categorie) == $cat ? 'selected' : '' }}>{{ ucfirst($cat) }}</option>
+                @foreach($categories as $cat => $nomCat)
+                <option value="{{ $cat }}" {{ old('categorie', $promo->categorie) == $cat ? 'selected' : '' }}>{{ $nomCat }}</option>
                 @endforeach
             </select>
         </div>

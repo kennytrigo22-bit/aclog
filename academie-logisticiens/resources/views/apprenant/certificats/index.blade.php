@@ -13,7 +13,7 @@
     @foreach($certificats as $certificat)
     <div class="bg-white dark:bg-surface-dark rounded-xl p-5 shadow-sm border-l-4 border-accent-500">
         <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-accent-500 uppercase">{{ $certificat->formation->categorie }}</span>
+            <span class="text-xs font-bold text-accent-500 uppercase">{{ $certificat->formation->categorie_nom }}</span>
             <span class="text-xs text-gray-500">{{ $certificat->issued_at->format('d/m/Y') }}</span>
         </div>
         <h3 class="font-heading font-bold text-primary-700 dark:text-white">{{ $certificat->formation->titre }}</h3>

@@ -18,13 +18,13 @@
 <section class="alt"><div class="c"><div class="sh"><small>Notre identité</small><h2>Mission, vision &amp; engagement</h2><p>Trois principes qui guident chacune de nos formations.</p></div>
 <div class="g3"><div class="card"><div class="ico">🎯</div><h3>Notre mission</h3><p>Former des professionnels opérationnels, capables d'évoluer dans les ports, les agences en douane, les entreprises de transport et les multinationales d'Afrique Centrale.</p></div>
 <div class="card"><div class="ico">🔭</div><h3>Notre vision</h3><p>Devenir la référence académique digitale de la logistique, de la douane et du commerce international en Afrique Centrale.</p></div>
-<div class="card"><div class="ico">🤝</div><h3>Notre engagement</h3><p>Des formations pratiques, des certificats vérifiables par QR Code et un paiement simple par Mobile Money MTN &amp; Airtel.</p></div></div></div></section>
+<div class="card"><div class="ico">🤝</div><h3>Notre engagement</h3><p>Des formations pratiques, des certificats vérifiables par QR Code et un paiement en ligne simple, depuis tous les pays.</p></div></div></div></section>
 <section class="pc"><div class="c"><h2 class="pc-t">Votre parcours chez ACLOG</h2>
 <ol class="pc-l">
 <li><span class="pc-n">1</span><span class="pc-i">📚</span><h3>Choisissez votre formation</h3><p>Parmi nos {{ $nbFormationsEnLigne }} formations certifiantes en logistique, transport, commerce international, douane et transit.</p></li>
-<li><span class="pc-n">2</span><span class="pc-i">📲</span><h3>Inscrivez-vous et payez</h3><p>Réglez par MTN Mobile Money ou Airtel Money, puis confirmez votre paiement sur WhatsApp.</p></li>
+<li><span class="pc-n">2</span><span class="pc-i">📲</span><h3>Inscrivez-vous et payez</h3><p>Payez en ligne via Chariow (Mobile Money, carte bancaire…) : votre formation est débloquée automatiquement.</p></li>
 <li><span class="pc-n">3</span><span class="pc-i">🎯</span><h3>Formez-vous pendant 2 mois</h3><p>Cours en ligne ou en présentiel, ateliers pratiques et accompagnement individualisé.</p></li>
-<li><span class="pc-n">4</span><span class="pc-i">🏅</span><h3>Recevez votre certificat</h3><p>Chaque formation se conclut par un certificat d'aptitude professionnelle.</p></li>
+<li><span class="pc-n">4</span><span class="pc-i">🏅</span><h3>Recevez votre certificat</h3><p>Chaque formation se conclut par un certificat de fin de formation.</p></li>
 </ol></div></section>
 @include('public.partials.annuaire', ['certifies' => $certifies])
 <section><div class="c"><div class="sh"><small>La direction</small><h2>Une expertise de terrain à votre service</h2></div>

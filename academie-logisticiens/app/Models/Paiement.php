@@ -14,11 +14,19 @@ class Paiement extends Model
         'user_id', 'formation_id', 'montant', 'montant_promo',
         'code_promo_id', 'jetons_utilises', 'capture_paiement',
         'statut', 'valide_par', 'valide_at', 'note_admin',
+        'methode', 'reference_externe', 'details',
     ];
+
+    public const METHODES = ['mobile_money' => 'Mobile Money', 'chariow' => 'Chariow'];
 
     protected function casts(): array
     {
-        return ['valide_at' => 'datetime'];
+        return ['valide_at' => 'datetime', 'details' => 'array'];
+    }
+
+    public function estChariow(): bool
+    {
+        return $this->methode === 'chariow';
     }
 
     public function user(): BelongsTo

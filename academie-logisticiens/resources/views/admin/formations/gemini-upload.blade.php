@@ -60,6 +60,12 @@
                 @endforeach
             </div>
 
+            <label class="mt-4 flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300 cursor-pointer">
+                <input type="hidden" name="conserver_supports" value="0">
+                <input type="checkbox" name="conserver_supports" value="1" checked class="mt-0.5 rounded text-violet-600 focus:ring-violet-500">
+                <span>Conserver ces documents comme <strong>supports de cours</strong> téléchargeables par les apprenants (gérables dans « Gestion du contenu »).</span>
+            </label>
+
             <button type="submit" x-show="files.length > 0" x-cloak :disabled="uploading" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-bold hover:from-violet-500 hover:to-purple-500 transition disabled:opacity-50 flex items-center justify-center gap-2">
                 <template x-if="!uploading">
                     <span class="flex items-center gap-2">

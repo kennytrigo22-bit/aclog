@@ -14,7 +14,11 @@ Route::post('/tests-de-niveau/questions', [PublicSite\TestNiveauController::clas
 Route::post('/tests-de-niveau/soumettre', [PublicSite\TestNiveauController::class, 'soumettre'])->middleware('throttle:20,1,tests-soumettre')->name('tests.soumettre');
 Route::get('/contact', [PublicSite\ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [PublicSite\ContactController::class, 'envoyer'])->middleware('throttle:5,1,contact')->name('contact.envoyer');
-Route::post('/presence', \App\Http\Controllers\PresenceController::class)->middleware('throttle:6,1,presence')->name('presence');
+// Notifications de vente Chariow (Pulses) : signees HMAC, donc sans jeton CSRF.
+Route::post('/webhooks/chariow', \App\Http\Controllers\ChariowPulseController::class)
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->middleware('throttle:120,1,chariow')->name('chariow.pulse');
+Route::post('/presence',\App\Http\Controllers\PresenceController::class)->middleware('throttle:6,1,presence')->name('presence');
 Route::get('/certificat/verifier/{code}',[Apprenant\CertificatController::class, 'verifier'])->name('certificat.verifier');
 Route::get('/a-propos', [PublicSite\AnnuaireController::class, 'aPropos'])->name('a-propos');
 Route::get('/annuaire-certifies', [PublicSite\AnnuaireController::class, 'annuaire'])->name('annuaire-certifies');
@@ -73,6 +77,10 @@ Route::middleware(['auth', 'verified', 'role:apprenant'])
         Route::get('/challenges/etape/{challenge}', [Apprenant\ChallengeController::class, 'etape'])->name('challenges.etape');
         Route::post('/challenges/etape/{challenge}', [Apprenant\ChallengeController::class, 'valider'])->middleware('throttle:30,1,challenges')->name('challenges.valider');
 
+        Route::get('/paiement/chariow/retour', [Apprenant\PaiementController::class, 'retourChariowGenerique'])->name('paiement.chariow.retour-generique');
+        Route::get('/paiement/suivi/{paiement}', [Apprenant\PaiementController::class, 'retourChariow'])->name('paiement.chariow.retour');
+        Route::get('/paiement/suivi/{paiement}/statut', [Apprenant\PaiementController::class, 'statut'])->middleware('throttle:30,1,paiement-statut')->name('paiement.statut');
+        Route::post('/paiement/{formation:slug}/chariow', [Apprenant\PaiementController::class, 'chariow'])->middleware('throttle:10,1,paiement-chariow')->name('paiement.chariow');
         Route::get('/paiement/{formation:slug}', [Apprenant\PaiementController::class, 'initier'])->name('paiement.initier');
         Route::post('/paiement/{formation:slug}/confirmer', [Apprenant\PaiementController::class, 'confirmer'])->middleware('throttle:6,1,paiement')->name('paiement.confirmer');
 
@@ -108,7 +116,12 @@ Route::middleware(['auth', 'role:admin,gestionnaire'])
         Route::post('/quiz/{quiz}/questions', [\App\Http\Controllers\Admin\ContenuController::class, 'storeQuestion'])->name('questions.store');
         Route::delete('/questions/{question}', [\App\Http\Controllers\Admin\ContenuController::class, 'destroyQuestion'])->name('questions.destroy');
 
-        Route::get('/formations/{formation}/examens', [\App\Http\Controllers\Admin\ExamenAdminController::class, 'index'])->name('formations.examens');
+        Route::post('/formations/{formation}/supports', [\App\Http\Controllers\Admin\SupportCoursController::class, 'store'])->name('supports.store');
+        Route::patch('/supports/{ressource}', [\App\Http\Controllers\Admin\SupportCoursController::class, 'update'])->name('supports.update');
+        Route::get('/supports/{ressource}/telecharger', [\App\Http\Controllers\Admin\SupportCoursController::class, 'telecharger'])->name('supports.telecharger');
+        Route::delete('/supports/{ressource}', [\App\Http\Controllers\Admin\SupportCoursController::class, 'destroy'])->name('supports.destroy');
+
+        Route::get('/formations/{formation}/examens',[\App\Http\Controllers\Admin\ExamenAdminController::class, 'index'])->name('formations.examens');
         Route::post('/formations/{formation}/examens', [\App\Http\Controllers\Admin\ExamenAdminController::class, 'storeOrUpdate'])->name('formations.examens.store');
         Route::post('/examens/{examen}/questions', [\App\Http\Controllers\Admin\ExamenAdminController::class, 'storeQuestion'])->name('examens.questions.store');
         Route::delete('/examens/questions/{question}', [\App\Http\Controllers\Admin\ExamenAdminController::class, 'destroyQuestion'])->name('examens.questions.destroy');
@@ -122,6 +135,7 @@ Route::middleware(['auth', 'role:admin,gestionnaire'])
         Route::get('/paiements/{paiement}/capture', [\App\Http\Controllers\Admin\PaiementController::class, 'capture'])->name('paiements.capture');
         Route::post('/paiements/{paiement}/valider', [\App\Http\Controllers\Admin\PaiementController::class, 'valider'])->name('paiements.valider');
         Route::post('/paiements/{paiement}/rejeter', [\App\Http\Controllers\Admin\PaiementController::class, 'rejeter'])->name('paiements.rejeter');
+        Route::patch('/paiements/chariow/{pulse}/traite', [\App\Http\Controllers\Admin\PaiementController::class, 'venteTraitee'])->name('paiements.chariow.traite');
 
         // Gestion des comptes : reservee aux administrateurs (un gestionnaire ne peut ni promouvoir ni reinitialiser un compte)
         Route::middleware('role:admin')->group(function () {
@@ -195,6 +209,10 @@ Route::middleware(['auth', 'role:admin,gestionnaire'])
             Route::post('/parametres/temoignages', [\App\Http\Controllers\Admin\TemoignageController::class, 'store'])->name('temoignages.store');
             Route::patch('/parametres/temoignages/{temoignage}', [\App\Http\Controllers\Admin\TemoignageController::class, 'toggle'])->name('temoignages.toggle');
             Route::delete('/parametres/temoignages/{temoignage}', [\App\Http\Controllers\Admin\TemoignageController::class, 'destroy'])->name('temoignages.destroy');
+            Route::post('/parametres/categories', [\App\Http\Controllers\Admin\CategorieController::class, 'store'])->name('categories.store');
+            Route::put('/parametres/categories/{categorie}', [\App\Http\Controllers\Admin\CategorieController::class, 'update'])->name('categories.update');
+            Route::delete('/parametres/categories/{categorie}', [\App\Http\Controllers\Admin\CategorieController::class, 'destroy'])->name('categories.destroy');
+            Route::post('/parametres/chariow', [\App\Http\Controllers\Admin\ChariowParametreController::class, 'update'])->name('chariow.update');
         });
     });
 

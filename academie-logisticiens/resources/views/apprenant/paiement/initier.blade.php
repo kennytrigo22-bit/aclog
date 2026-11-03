@@ -17,6 +17,29 @@
         </div>
     </div>
 
+    @if($chariowDispo)
+    {{-- Paiement en ligne Chariow : tous pays, deblocage automatique --}}
+    <div class="bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm mb-6 border-2 border-accent-500/40">
+        <h3 class="font-heading font-bold text-primary-700 dark:text-white">Payer en ligne avec Chariow</h3>
+        <ul class="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-300">
+            <li>✓ Mobile Money, carte bancaire et autres moyens de paiement selon votre pays</li>
+            <li>✓ Paiement possible depuis tous les pays</li>
+            <li>✓ Formation débloquée automatiquement dès la confirmation du paiement</li>
+        </ul>
+        <form method="POST" action="{{ route('apprenant.paiement.chariow', $formation) }}" class="mt-5">
+            @csrf
+            <button type="submit" class="w-full py-3 rounded-lg bg-accent-500 text-primary-700 font-bold hover:bg-accent-400 transition shadow">
+                Payer {{ number_format($formation->prix_effectif, 0, ',', ' ') }} FCFA sur Chariow
+            </button>
+        </form>
+        <p class="text-xs text-gray-400 mt-2">Vous serez redirigé vers la page de paiement sécurisée de Chariow, puis ramené ici.</p>
+    </div>
+
+    <details class="mb-6 group">
+        <summary class="cursor-pointer select-none text-sm font-semibold text-gray-500 hover:text-primary-700 dark:hover:text-white">Autre option : Mobile Money au Congo avec capture d'écran (validation manuelle, jetons et codes promo)</summary>
+        <div class="mt-4">
+    @endif
+
     {{-- Instructions paiement --}}
     <div class="bg-accent-500/10 dark:bg-accent-500/5 rounded-xl p-5 border border-accent-500/20 mb-6">
         <h3 class="font-heading font-bold text-primary-700 dark:text-white mb-3">Instructions de paiement Mobile Money</h3>
@@ -69,5 +92,9 @@
             Confirmer le paiement
         </button>
     </form>
+    @if($chariowDispo)
+        </div>
+    </details>
+    @endif
 </div>
 @endsection

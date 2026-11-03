@@ -41,7 +41,7 @@ class CertificatPresentielTest extends TestCase
             ->assertSee('storage/' . $c->titulaire_photo, false)->assertDontSee('La liste des étudiants certifiés sera publiée ici');
         $this->get('/annuaire-certifies?q=Clarisse')->assertOk()->assertSee('MOUKALA');
         $this->get(route('certificat.verifier', $c->code_verification))->assertOk()
-            ->assertSee('Certificat Authentique')->assertSee('Clarisse MOUKALA')->assertSee('En présentiel');
+            ->assertSee('Certificat de fin de formation authentique')->assertSee('Clarisse MOUKALA')->assertSee('En présentiel');
 
         $pdf = $this->get(route('admin.certificats.pdf', $c));
         $pdf->assertOk();
@@ -116,7 +116,7 @@ class CertificatPresentielTest extends TestCase
         $this->patch(route('admin.certificats.visibilite', $c));
         $this->assertFalse($c->fresh()->is_public);
         $this->get('/a-propos')->assertDontSee('APRES');
-        $this->get(route('certificat.verifier', $c->code_verification))->assertSee('Certificat Authentique');
+        $this->get(route('certificat.verifier', $c->code_verification))->assertSee('Certificat de fin de formation authentique');
 
         $this->delete(route('admin.certificats.destroy', $c))->assertSessionHas('success');
         $this->assertSame(0, Certificat::count());

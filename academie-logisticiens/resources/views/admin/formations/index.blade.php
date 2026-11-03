@@ -30,7 +30,7 @@
                         <p class="font-semibold text-primary-700 dark:text-white">{{ $formation->titre }}</p>
                         <p class="text-xs text-gray-400">{{ $formation->modules_count }} modules &bull; {{ $formation->duree_heures }}h</p>
                     </td>
-                    <td class="px-4 py-3 capitalize">{{ $formation->categorie }}</td>
+                    <td class="px-4 py-3 capitalize">{{ $formation->categorie_nom }}</td>
                     <td class="px-4 py-3 text-center">
                         @if($formation->promo_active && $formation->prix_promo)
                         <span class="text-accent-500 font-bold">{{ number_format($formation->prix_promo, 0, ',', ' ') }}</span>

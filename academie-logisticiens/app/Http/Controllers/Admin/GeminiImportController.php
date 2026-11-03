@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Examen;
 use App\Models\Formation;
+use App\Models\FormationRessource;
 use App\Services\GeminiContentParser;
 use Illuminate\Http\Request;
 
@@ -30,6 +31,17 @@ class GeminiImportController extends Controller
         ]);
 
         set_time_limit(600);
+
+        // Les documents importes sont conserves comme supports de cours telechargeables par les apprenants.
+        if ($request->boolean('conserver_supports', true)) {
+            foreach ($request->file('documents') as $document) {
+                $existe = FormationRessource::where('formation_id', $formation->id)->where('type', FormationRessource::SUPPORT)
+                    ->where('nom_fichier', $document->getClientOriginalName())->where('taille', $document->getSize())->exists();
+                if (!$existe) {
+                    FormationRessource::enregistrerSupport($formation, $document);
+                }
+            }
+        }
 
         if (!config('services.gemini.api_key')) {
             return back()->with('error', 'Cle API Gemini non configuree. Ajoutez GEMINI_API_KEY dans le fichier .env');

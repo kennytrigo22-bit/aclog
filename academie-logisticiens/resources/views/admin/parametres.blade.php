@@ -67,6 +67,108 @@
     <button type="submit" class="px-6 py-3 rounded-lg bg-accent-500 text-primary-700 font-bold hover:bg-accent-400 transition">Enregistrer les paramètres</button>
 </form>
 
+{{-- Paiement en ligne Chariow --}}
+@php
+    $cleApi = $chariow->cleApi();
+    $secretPulse = $chariow->secretPulse();
+@endphp
+<div id="chariow" class="max-w-2xl mt-8 bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm space-y-5 scroll-mt-20">
+    <div class="border-b dark:border-gray-800 pb-3">
+        <h2 class="font-heading font-bold text-primary-700 dark:text-white">Paiement en ligne Chariow</h2>
+        <p class="text-xs text-gray-400 mt-1">Les apprenants paient sur Chariow (Mobile Money, carte bancaire… depuis tous les pays). Dès que Chariow confirme la vente, la formation est débloquée automatiquement, sans validation manuelle.</p>
+    </div>
+
+    <form method="POST" action="{{ route('admin.chariow.update') }}" class="space-y-4">
+        @csrf
+        <label class="flex items-center gap-3">
+            <input type="hidden" name="chariow_actif" value="0">
+            <input type="checkbox" name="chariow_actif" value="1" @checked($chariow->actif()) class="rounded text-accent-500 focus:ring-accent-500">
+            <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">Activer le paiement par Chariow</span>
+        </label>
+        <p class="text-xs text-gray-400 -mt-2">S'applique aux formations dont le produit Chariow est renseigné (fiche de la formation, section « Chariow »). Les autres gardent le paiement Mobile Money avec capture.</p>
+
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Adresse de la boutique Chariow</label>
+            <input type="url" name="chariow_boutique_url" value="{{ old('chariow_boutique_url', \App\Models\Parametre::valeur('chariow_boutique_url', '')) }}" placeholder="https://votre-boutique.mychariow.com" class="{{ $inp }}">
+            <p class="text-xs text-gray-400 mt-0.5">Lien de l'icône Chariow dans la barre du haut du site.</p>
+            @error('chariow_boutique_url') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Clé API (recommandée)</label>
+            <input type="password" name="chariow_api_key" autocomplete="new-password" placeholder="{{ $cleApi ? 'Enregistrée : ' . $chariow->masque($cleApi) . ' — laisser vide pour la conserver' : 'sk_live_…' }}" class="{{ $inp }}">
+            <p class="text-xs text-gray-400 mt-0.5">Chariow → Paramètres → Clés API. Droits nécessaires : <code>checkout.write</code> et <code>sales.read</code>. Avec la clé, chaque paiement est relié à son apprenant et l'apprenant revient automatiquement sur le site après paiement.</p>
+            @if($cleApi)<label class="inline-flex items-center gap-2 mt-1 text-xs text-gray-500"><input type="checkbox" name="effacer_api_key" value="1" class="rounded"> Supprimer la clé enregistrée</label>@endif
+            @error('chariow_api_key') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Secret de signature du Pulse (obligatoire pour le déblocage automatique)</label>
+            <input type="password" name="chariow_pulse_secret" autocomplete="new-password" placeholder="{{ $secretPulse ? 'Enregistré : ' . $chariow->masque($secretPulse) . ' — laisser vide pour le conserver' : 'whsec_…' }}" class="{{ $inp }}">
+            @if($secretPulse)<label class="inline-flex items-center gap-2 mt-1 text-xs text-gray-500"><input type="checkbox" name="effacer_pulse_secret" value="1" class="rounded"> Supprimer le secret enregistré</label>@endif
+            @error('chariow_pulse_secret') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+        </div>
+
+        <div class="rounded-lg bg-surface-light dark:bg-surface-darker p-4 text-xs text-gray-600 dark:text-gray-300 space-y-2">
+            <p class="font-bold text-primary-700 dark:text-white">À configurer une fois sur Chariow</p>
+            <p><strong>1. Pulse (notification de vente)</strong> : Automatisations → Pulses → Ajouter. URL :</p>
+            <p><code class="select-all break-all bg-white dark:bg-surface-dark px-2 py-1 rounded block">{{ route('chariow.pulse') }}</code></p>
+            <p>Événements : <em>Successful Sale</em> et <em>Failed Sale</em>. Copiez ensuite le secret de signature (whsec_…) dans le champ ci-dessus, puis cliquez « Send test pulse » : le test apparaît dans Admin → Paiements.</p>
+            <p><strong>2. Redirection après achat</strong> (sur chaque produit, si vous n'utilisez pas la clé API) :</p>
+            <p><code class="select-all break-all bg-white dark:bg-surface-dark px-2 py-1 rounded block">{{ route('apprenant.paiement.chariow.retour-generique') }}</code></p>
+            <p>L'apprenant doit payer avec la <strong>même adresse e-mail</strong> que son compte sur le site : c'est elle qui relie la vente à son compte.</p>
+        </div>
+
+        <p class="text-xs">État :
+            <span class="{{ $chariow->actif() ? 'text-emerald-600' : 'text-gray-400' }} font-semibold">{{ $chariow->actif() ? 'activé' : 'désactivé' }}</span> ·
+            clé API <span class="font-semibold {{ $cleApi ? 'text-emerald-600' : 'text-gray-400' }}">{{ $cleApi ? 'enregistrée' : 'absente' }}</span> ·
+            secret Pulse <span class="font-semibold {{ $secretPulse ? 'text-emerald-600' : 'text-red-500' }}">{{ $secretPulse ? 'enregistré' : 'absent (déblocage automatique impossible)' }}</span>
+        </p>
+
+        <button type="submit" class="px-6 py-2.5 rounded-lg bg-accent-500 text-primary-700 font-bold hover:bg-accent-400 transition">Enregistrer les réglages Chariow</button>
+    </form>
+</div>
+
+{{-- Categories de formations --}}
+<div id="categories" class="max-w-2xl mt-8 bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm space-y-5 scroll-mt-20">
+    <div class="border-b dark:border-gray-800 pb-3">
+        <h2 class="font-heading font-bold text-primary-700 dark:text-white">Catégories de formations</h2>
+        <p class="text-xs text-gray-400 mt-1">Onglets du catalogue public et choix proposés à la création d'une formation. Ordre croissant ; une catégorie sans formation publiée n'apparaît pas sur le site.</p>
+    </div>
+
+    <ul class="space-y-3">
+        @forelse($categories as $cat)
+        <li class="p-4 rounded-lg bg-surface-light dark:bg-surface-darker">
+            <form method="POST" action="{{ route('admin.categories.update', $cat) }}" class="grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_5rem_auto] items-center gap-3">
+                @csrf @method('PUT')
+                <input type="color" name="couleur" value="{{ $cat->couleur }}" aria-label="Couleur de {{ $cat->nom }}" class="h-10 w-10 rounded border-0 bg-transparent p-0 cursor-pointer">
+                <input type="text" name="nom" value="{{ $cat->nom }}" maxlength="120" required aria-label="Nom de la catégorie" class="{{ $inp }}">
+                <input type="number" name="ordre" value="{{ $cat->ordre }}" min="0" max="999" aria-label="Ordre" title="Ordre d'affichage" class="{{ $inp }} col-span-1">
+                <button type="submit" class="px-3 py-2 rounded-lg text-xs font-semibold bg-primary-700 text-white hover:bg-primary-500">Enregistrer</button>
+            </form>
+            <div class="flex items-center justify-between gap-3 mt-2 text-xs text-gray-500">
+                <span>{{ $cat->formations_count }} formation(s) · identifiant <code>{{ $cat->cle }}</code></span>
+                <form method="POST" action="{{ route('admin.categories.destroy', $cat) }}" onsubmit="return confirm('Supprimer la catégorie « {{ addslashes($cat->nom) }} » ?')">
+                    @csrf @method('DELETE')
+                    <button type="submit" @disabled($cat->formations_count > 0) title="{{ $cat->formations_count > 0 ? 'Utilisée par des formations' : 'Supprimer' }}" class="px-3 py-1.5 rounded-lg font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-40 disabled:cursor-not-allowed">Supprimer</button>
+                </form>
+            </div>
+        </li>
+        @empty
+        <li class="text-sm text-gray-400 text-center py-4">Aucune catégorie.</li>
+        @endforelse
+    </ul>
+
+    <form method="POST" action="{{ route('admin.categories.store') }}" class="flex flex-col sm:flex-row gap-3 border-t dark:border-gray-800 pt-5">
+        @csrf
+        <input type="color" name="couleur" value="#0E3A6B" aria-label="Couleur" class="h-10 w-10 rounded border-0 bg-transparent p-0 cursor-pointer">
+        <input type="text" name="nom" maxlength="120" required placeholder="Nouvelle catégorie (ex : Achats & approvisionnement)" class="{{ $inp }} flex-1">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-accent-500 text-primary-700 font-bold hover:bg-accent-400 transition shrink-0">Ajouter</button>
+    </form>
+    @error('nom', 'categories') <p class="text-red-500 text-xs">{{ $message }}</p> @enderror
+    @error('couleur', 'categories') <p class="text-red-500 text-xs">{{ $message }}</p> @enderror
+</div>
+
 {{-- Temoignages de l'accueil (formulaires separes du formulaire des parametres) --}}
 <div id="temoignages" class="max-w-2xl mt-8 bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm space-y-5 scroll-mt-20">
     <div class="border-b dark:border-gray-800 pb-3">

@@ -56,6 +56,14 @@ class Certificat extends Model
         return $this->titulaire_pays ?: $this->user?->pays;
     }
 
+    /** Drapeau du pays (public/assets/flags), null si le pays n'est pas dans la liste connue. */
+    public function getDrapeauUrlAttribute(): ?string
+    {
+        $code = strtolower(\App\Support\ProfilOptions::codePays($this->pays));
+
+        return $code !== 'xx' && is_file(public_path("assets/flags/{$code}.svg")) ? asset("assets/flags/{$code}.svg") : null;
+    }
+
     public function getDateNaissanceAttribute(): ?\Carbon\CarbonInterface
     {
         return $this->titulaire_date_naissance ?? $this->user?->date_naissance;

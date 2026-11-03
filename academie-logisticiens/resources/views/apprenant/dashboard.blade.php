@@ -110,7 +110,7 @@
             <img src="{{ $f->image_url }}" loading="lazy" decoding="async" alt="{{ $f->titre }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
 
             <div class="absolute inset-0 bg-gradient-to-t from-primary-900/80 to-transparent"></div>
-            <span class="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-accent-500 text-primary-700 text-[10px] font-bold uppercase">{{ $f->categorie }}</span>
+            <span class="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-accent-500 text-primary-700 text-[10px] font-bold uppercase">{{ $f->categorie_nom }}</span>
             @if($termine)
             <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold">Terminée</span>
             @endif

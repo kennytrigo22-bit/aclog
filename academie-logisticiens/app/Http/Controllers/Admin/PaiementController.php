@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Inscription;
+use App\Models\ChariowPulse;
 use App\Models\Paiement;
 use App\Notifications\PaiementRejete;
-use App\Notifications\PaiementValide;
+use App\Services\ValidationPaiement;
 use Illuminate\Http\Request;
 
 class PaiementController extends Controller
@@ -21,7 +21,12 @@ class PaiementController extends Controller
 
         $paiements = $query->orderByDesc('created_at')->paginate(20);
 
-        return view('admin.paiements.index', compact('paiements'));
+        // Ventes Chariow payees qu'on n'a pas pu rattacher a un compte (e-mail inconnu, produit non associe...)
+        $ventesNonRapprochees = ChariowPulse::where('statut', ChariowPulse::NON_RAPPROCHE)
+            ->where('created_at', '>=', now()->subDays(60))->latest()->limit(20)->get();
+        $dernierPulse = ChariowPulse::latest('id')->first();
+
+        return view('admin.paiements.index', compact('paiements', 'ventesNonRapprochees', 'dernierPulse'));
     }
 
     public function capture(Paiement $paiement)
@@ -38,27 +43,17 @@ class PaiementController extends Controller
             return back()->with('error', 'Ce paiement est deja valide.');
         }
 
-        $paiement->update([
-            'statut' => 'valide',
-            'valide_par' => auth()->id(),
-            'valide_at' => now(),
-        ]);
-
-        Inscription::updateOrCreate(
-            ['user_id' => $paiement->user_id, 'formation_id' => $paiement->formation_id],
-            ['statut' => 'active']
-        );
-
-        if ($paiement->jetons_utilises > 0) {
-            $user = $paiement->user;
-            $user->update(['jetons' => max(0, $user->jetons - $paiement->jetons_utilises)]);
-        }
-
-        try {
-            $paiement->user->notify(new PaiementValide($paiement));
-        } catch (\Throwable) {}
+        app(ValidationPaiement::class)->valider($paiement, auth()->id());
 
         return back()->with('success', 'Paiement validé et inscription activée.');
+    }
+
+    /** Vente Chariow non rapprochee que l'equipe a reglee a la main (acces active, remboursement...). */
+    public function venteTraitee(ChariowPulse $pulse)
+    {
+        $pulse->update(['statut' => ChariowPulse::TRAITE, 'message' => 'Traitée manuellement par ' . auth()->user()->name . '.']);
+
+        return back()->with('success', 'Vente marquée comme traitée.');
     }
 
     public function rejeter(Request $request, Paiement $paiement)

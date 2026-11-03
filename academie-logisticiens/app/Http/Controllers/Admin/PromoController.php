@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Categorie;
 use App\Models\CodePromo;
 use App\Models\Formation;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ class PromoController extends Controller
     public function create()
     {
         $formations = Formation::where('is_published', true)->pluck('titre', 'id');
-        $categories = Formation::whereNotNull('categorie')->distinct()->pluck('categorie');
+        $categories = Categorie::ordonnees()->pluck('nom', 'cle');
         return view('admin.promos.form', ['promo' => new CodePromo(), 'formations' => $formations, 'categories' => $categories]);
     }
 
@@ -51,7 +52,7 @@ class PromoController extends Controller
     public function edit(CodePromo $promo)
     {
         $formations = Formation::where('is_published', true)->pluck('titre', 'id');
-        $categories = Formation::whereNotNull('categorie')->distinct()->pluck('categorie');
+        $categories = Categorie::ordonnees()->pluck('nom', 'cle');
         return view('admin.promos.form', compact('promo', 'formations', 'categories'));
     }
 

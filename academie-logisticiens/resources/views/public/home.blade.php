@@ -7,7 +7,7 @@
 <h1>Propulsez votre carrière en <em>Logistique, Douane &amp; Commerce International</em></h1>
 <p class="lead">Le 1er cabinet académique digital de référence en Afrique Centrale. Formations certifiantes, examens immersifs et parcours gamifiés avec récompenses convertibles en jetons FCFA.</p>
 <div class="acts"><a class="btn gold" href="{{ route('formations.index') }}">Explorer le Catalogue</a><a class="btn reg" href="{{ auth()->check() ? route('formations.index') : route('register') }}">💳 S'inscrire et payer</a></div>
-<div class="trust"><span>🔒 Certifications vérifiables par QR Code</span><span>📲 Mobile Money MTN &amp; Airtel (+242)</span><span>🎓 Experts terrain CEMAC</span></div></div>
+<div class="trust"><span>🔒 Certifications vérifiables par QR Code</span><span>🌍 Paiement en ligne depuis tous les pays (Chariow)</span><span>🎓 Experts terrain CEMAC</span></div></div>
 <div class="cert"><img src="{{ asset('assets/site/certificat.jpg') }}" alt="Certificat de fin de formation ACLOG" width="988" height="703"><span class="cb cb-top">✓ Avec Certificat</span><span class="cb cb-bot">🏅 Délivré à chaque formation</span></div></div>
 </div></div>
 
@@ -27,7 +27,7 @@
 
 <section class="hm"><div class="c"><div class="hm-why">
 <div><span>🔒</span><h3>Certificats vérifiables</h3><p>QR Code intégré à chaque certificat</p></div>
-<div><span>📲</span><h3>Paiement Mobile Money</h3><p>MTN et Airtel (+242)</p></div>
+<div><span>📲</span><h3>Paiement en ligne</h3><p>Mobile Money, carte bancaire · tous pays</p></div>
 <div><span>🎓</span><h3>Experts terrain</h3><p>Formateurs du secteur CEMAC</p></div>
 <div><span>💻</span><h3>En ligne ou en salle</h3><p>Apprenez à votre rythme</p></div></div></div></section>
 

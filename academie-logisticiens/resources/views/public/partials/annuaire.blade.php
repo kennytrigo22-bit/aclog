@@ -15,7 +15,7 @@
 <tr data-s="{{ mb_strtolower($c->nom . ' ' . $c->prenom . ' ' . $c->pays . ' ' . $c->intitule_formation) }}">
 <td><span class="ann-n">@if($c->photo_url)<img class="ann-ph" src="{{ $c->photo_url }}" alt="Photo de {{ $c->nom_complet }}" loading="lazy" width="42" height="42">@else<span class="ann-ph ini" aria-hidden="true">{{ $c->initiales }}</span>@endif<b>{{ $c->nom }}</b></span></td>
 <td>{{ $c->prenom }}</td>
-<td>{{ $c->pays ?: '—' }}</td>
+<td>@if($c->drapeau_url)<img class="ann-fl" src="{{ $c->drapeau_url }}" alt="{{ $c->pays }}" title="{{ $c->pays }}" width="32" height="24" loading="lazy">@else{{ $c->pays ?: '—' }}@endif</td>
 <td>{{ $c->intitule_formation }}<br><span class="ann-md{{ $c->estPresentiel() ? ' pr' : '' }}">{{ $c->estPresentiel() ? 'Présentiel' : 'En ligne' }}</span></td>
 <td>{{ $c->issued_at?->year }}</td>
 <td><a class="ann-ok" href="{{ route('certificat.verifier', $c->code_verification) }}">✓ Vérifier</a></td>

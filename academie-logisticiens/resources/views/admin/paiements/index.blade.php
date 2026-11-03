@@ -9,6 +9,23 @@
     @endforeach
 </div>
 
+@if($dernierPulse)
+<p class="mb-4 text-xs text-gray-500">Dernière notification Chariow reçue {{ $dernierPulse->created_at->diffForHumans() }} ({{ $dernierPulse->evenement }}) : {{ $dernierPulse->message }}</p>
+@endif
+
+@if($ventesNonRapprochees->isNotEmpty())
+<div class="mb-6 bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+    <h3 class="font-bold text-amber-800 dark:text-amber-300 text-sm">Ventes Chariow à traiter manuellement ({{ $ventesNonRapprochees->count() }})</h3>
+    <p class="text-xs text-amber-700/80 dark:text-amber-400/80 mt-1">Ces ventes sont payées mais n'ont pas pu être reliées à un compte (l'acheteur a payé avec un autre e-mail, ou le produit n'est associé à aucune formation). Retrouvez l'apprenant et activez son accès.</p>
+    <ul class="mt-3 space-y-1 text-xs text-gray-700 dark:text-gray-300">
+        @foreach($ventesNonRapprochees as $v)
+        <li class="flex flex-wrap gap-x-3"><span class="text-gray-400">{{ $v->created_at->format('d/m/Y H:i') }}</span><span class="font-semibold">{{ $v->email_client ?: 'e-mail inconnu' }}</span><span>{{ $v->produit }}</span><span class="font-mono text-gray-400">{{ $v->sale_id }}</span><span class="text-amber-700">{{ $v->message }}</span>
+            <form method="POST" action="{{ route('admin.paiements.chariow.traite', $v) }}" class="inline">@csrf @method('PATCH')<button type="submit" class="underline text-gray-500 hover:text-primary-700">Marquer comme traitée</button></form></li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 <div class="bg-white dark:bg-surface-dark rounded-xl shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -26,7 +43,18 @@
                 @forelse($paiements as $paiement)
                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/30">
                     <td class="px-4 py-3 font-semibold">{{ $paiement->user->nom_complet ?? $paiement->user->name }}</td>
-                    <td class="px-4 py-3">{{ $paiement->formation->titre ?? '-' }}</td>
+                    <td class="px-4 py-3">
+                        {{ $paiement->formation->titre ?? '-' }}
+                        <span class="block text-xs text-gray-400 mt-0.5">
+                            @if($paiement->estChariow())
+                            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Chariow</span>
+                            @if(!empty($paiement->details['montant_paye'])) {{ $paiement->details['montant_paye'] }} @endif
+                            @if($paiement->statut === 'valide' && !$paiement->valide_par) · validé automatiquement @endif
+                            @else
+                            Mobile Money
+                            @endif
+                        </span>
+                    </td>
                     <td class="px-4 py-3 text-center font-bold">{{ number_format($paiement->montant, 0, ',', ' ') }} F</td>
                     <td class="px-4 py-3 text-center">
                         @php
