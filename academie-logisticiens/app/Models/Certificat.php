@@ -17,8 +17,20 @@ class Certificat extends Model
         'titulaire_lieu_naissance', 'titulaire_photo', 'formation_titre', 'duree_heures', 'date_debut', 'date_fin',
     ];
 
+    /** Genere automatiquement apres le cours et l'examen sur la plateforme. */
+    public const MODE_E_LEARNING = 'e_learning';
+    /** Formation en ligne organisee par le cabinet (classe virtuelle) : certificat genere par l'admin. */
     public const MODE_EN_LIGNE = 'en_ligne';
     public const MODE_PRESENTIEL = 'presentiel';
+
+    public const MODES = [
+        self::MODE_E_LEARNING => 'E-learning',
+        self::MODE_EN_LIGNE => 'En ligne',
+        self::MODE_PRESENTIEL => 'En présentiel',
+    ];
+
+    /** Modalites des certificats generes par l'administrateur. */
+    public const MODES_MANUELS = [self::MODE_PRESENTIEL, self::MODE_EN_LIGNE];
 
     /** Ex: CFF-2026-ACLOG-CG-001 + code ISO du pays de l'etudiant (SN, CG...). */
     public static function formaterNumero(int $annee, int $sequence, ?string $pays): string
@@ -38,6 +50,18 @@ class Certificat extends Model
     public function estPresentiel(): bool
     {
         return $this->mode === self::MODE_PRESENTIEL;
+    }
+
+    /** Genere par l'administrateur (presentiel ou en ligne), et non a l'issue du cours sur la plateforme. */
+    public function estManuel(): bool
+    {
+        return in_array($this->mode, self::MODES_MANUELS, true);
+    }
+
+    /** Libelle de la modalite : E-learning, En ligne, En présentiel. */
+    public function getModaliteAttribute(): string
+    {
+        return self::MODES[$this->mode] ?? self::MODES[self::MODE_E_LEARNING];
     }
 
     // Identite du titulaire : saisie sur le certificat (presentiel) sinon reprise du compte apprenant.

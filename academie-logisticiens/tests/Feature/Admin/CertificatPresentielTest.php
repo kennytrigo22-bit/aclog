@@ -122,6 +122,38 @@ class CertificatPresentielTest extends TestCase
         $this->assertSame(0, Certificat::count());
     }
 
+    public function test_admin_generates_online_session_certificates_distinct_from_e_learning(): void
+    {
+        $this->actingAs($this->admin());
+        $f = $this->formation(['titre' => 'Formation Distance']);
+
+        // Promotion d'une formation en ligne organisee : modalite "en ligne"
+        $this->post(route('admin.certificats.lot'), [
+            'mode' => Certificat::MODE_EN_LIGNE, 'formation_id' => $f->id, 'liste' => "MBEMBA ; Paul ; Congo\nNGOMA ; Rita ; Gabon",
+        ])->assertRedirect(route('admin.certificats.index', ['mode' => 'en_ligne']));
+        $this->assertSame(2, Certificat::where('mode', Certificat::MODE_EN_LIGNE)->count());
+        $c = Certificat::where('titulaire_nom', 'MBEMBA')->firstOrFail();
+        $this->assertSame('En ligne', $c->modalite);
+        $this->assertTrue($c->estManuel());
+
+        // Certificat obtenu sur la plateforme : "E-learning"
+        $auto = app(\App\Services\CertificatService::class)->generer($this->apprenant(), $f, 90);
+        $this->assertSame([Certificat::MODE_E_LEARNING, 'E-learning'], [$auto->mode, $auto->modalite]);
+
+        $this->get(route('certificat.verifier', $c->code_verification))->assertSee('En ligne');
+        $this->get(route('certificat.verifier', $auto->code_verification))->assertSee('E-learning')->assertSee('90%');
+        $this->get(route('admin.certificats.index'))->assertOk()->assertSee('E-learning')->assertSee('En présentiel');
+        $this->get(route('admin.certificats.index', ['mode' => 'e_learning']))->assertSee($auto->numero)->assertDontSee($c->numero);
+
+        // La modalite se change a la modification ; une valeur inconnue est refusee
+        $this->put(route('admin.certificats.update', $c), ['mode' => 'presentiel', 'formation_id' => $f->id, 'titulaire_nom' => 'MBEMBA'])->assertRedirect();
+        $this->assertSame(Certificat::MODE_PRESENTIEL, $c->fresh()->mode);
+        $this->put(route('admin.certificats.update', $c), ['mode' => 'e_learning', 'formation_id' => $f->id, 'titulaire_nom' => 'MBEMBA'])->assertSessionHasErrors('mode');
+
+        // Le PDF porte la bonne modalite
+        $this->get(route('admin.certificats.pdf', $auto))->assertOk();
+    }
+
     public function test_online_certificates_cannot_be_edited_or_deleted_from_presentiel_screen(): void
     {
         $this->actingAs($this->admin());

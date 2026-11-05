@@ -16,9 +16,9 @@
         <div class="info verif-info"><dl>
             <div><dt>Type</dt><dd style="text-transform:none">Certificat de fin de formation</dd></div>
             <div><dt>Formation</dt><dd style="text-transform:none">{{ $certificat->intitule_formation }}</dd></div>
-            <div><dt>Modalité</dt><dd>{{ $certificat->estPresentiel() ? 'En présentiel' : 'En ligne' }}</dd></div>
+            <div><dt>Modalité</dt><dd style="text-transform:none">{{ $certificat->modalite }}</dd></div>
             @if($certificat->pays)<div><dt>Pays</dt><dd class="verif-pays">@if($certificat->drapeau_url)<img class="ann-fl" src="{{ $certificat->drapeau_url }}" alt="" width="24" height="18">@endif{{ $certificat->pays }}</dd></div>@endif
-            @unless($certificat->estPresentiel())<div><dt>Score</dt><dd>{{ $certificat->score_obtenu }}%</dd></div>@endunless
+            @unless($certificat->estManuel())<div><dt>Score</dt><dd>{{ $certificat->score_obtenu }}%</dd></div>@endunless
             <div><dt>Délivré le</dt><dd>{{ $certificat->issued_at?->format('d/m/Y') }}</dd></div>
             <div><dt>N° d'enregistrement</dt><dd style="text-transform:none">{{ $certificat->numero_affiche }}</dd></div>
             <div><dt>Code</dt><dd style="text-transform:none;font-family:monospace">{{ $certificat->code_verification }}</dd></div>

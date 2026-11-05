@@ -12,7 +12,7 @@
     $fin = $certificat->date_fin ?? $certificat->issued_at;
     $debut = $certificat->date_debut ?? ($inscription?->created_at) ?? $fin;
     $heures = $certificat->duree_formation;
-    $modalite = $certificat->estPresentiel() ? 'en présentiel' : 'en ligne';
+    $modalite = ['presentiel' => 'en présentiel', 'en_ligne' => 'en ligne'][$certificat->mode] ?? 'en e-learning';
     $identifiants = \App\Models\Parametre::identifiantsLegauxLigne();
     $numero = $certificat->numero_affiche;
 @endphp

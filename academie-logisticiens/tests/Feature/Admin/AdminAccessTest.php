@@ -43,7 +43,7 @@ class AdminAccessTest extends TestCase
             'is_passed' => false, 'numero_tentative' => 1, 'is_active' => true, 'created_at' => now(),
         ]);
 
-        $certificat = app(\App\Services\CertificatService::class)->genererPresentiel([
+        $certificat = app(\App\Services\CertificatService::class)->genererManuel([
             'formation_id' => $f['formation']->id, 'titulaire_nom' => 'PRESENTIEL', 'titulaire_prenom' => 'Test', 'titulaire_pays' => 'Congo',
         ]);
 

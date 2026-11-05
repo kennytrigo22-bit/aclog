@@ -9,8 +9,8 @@
 <div class="space-y-6">
 
     {{-- Chiffres --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        @foreach([['Certificats délivrés', $stats['total'], 'text-primary-700 dark:text-white'], ['En ligne', $stats['en_ligne'], 'text-sky-600'], ['En présentiel', $stats['presentiel'], 'text-accent-500']] as [$libelle, $valeur, $couleur])
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        @foreach([['Certificats délivrés', $stats['total'], 'text-primary-700 dark:text-white'], ['E-learning', $stats['e_learning'], 'text-sky-600'], ['En ligne', $stats['en_ligne'], 'text-violet-600'], ['En présentiel', $stats['presentiel'], 'text-accent-500']] as [$libelle, $valeur, $couleur])
         <div class="bg-white dark:bg-surface-dark rounded-xl p-5 shadow-sm">
             <p class="text-xs uppercase tracking-wider font-semibold text-gray-500">{{ $libelle }}</p>
             <p class="font-heading text-3xl font-bold {{ $couleur }} mt-1">{{ $valeur }}</p>
@@ -22,8 +22,8 @@
     <div class="bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm" x-data="{ onglet: '{{ $errors->has('liste') || old('liste') ? 'lot' : 'un' }}' }">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b dark:border-gray-800 pb-3 mb-5">
             <div>
-                <h2 class="font-heading font-bold text-primary-700 dark:text-white">Générer des certificats — formation en présentiel</h2>
-                <p class="text-xs text-gray-500 mt-1">Le certifié apparaît dans la liste publique des certifiés (page À propos) et son certificat se vérifie par QR Code, comme pour la formation en ligne.</p>
+                <h2 class="font-heading font-bold text-primary-700 dark:text-white">Générer des certificats — formation en présentiel ou en ligne</h2>
+                <p class="text-xs text-gray-500 mt-1">Le certifié apparaît dans la liste publique des certifiés (page À propos) et son certificat se vérifie par QR Code, comme pour l'e-learning sur la plateforme.</p>
             </div>
             <div class="flex rounded-lg bg-gray-100 dark:bg-gray-800 p-1 text-sm font-semibold">
                 <button type="button" @click="onglet = 'un'" :class="onglet === 'un' ? 'bg-white dark:bg-surface-dark shadow text-primary-700 dark:text-white' : 'text-gray-500'" class="px-4 py-1.5 rounded-md transition">Un apprenant</button>
@@ -63,8 +63,9 @@
             <form method="GET" class="flex flex-wrap gap-2">
                 <select name="mode" onchange="this.form.submit()" class="rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-darker text-sm">
                     <option value="">Tous les modes</option>
-                    <option value="en_ligne" @selected(request('mode') === 'en_ligne')>En ligne</option>
-                    <option value="presentiel" @selected(request('mode') === 'presentiel')>En présentiel</option>
+                    @foreach(\App\Models\Certificat::MODES as $m => $libelleMode)
+                    <option value="{{ $m }}" @selected(request('mode') === $m)>{{ $libelleMode }}</option>
+                    @endforeach
                 </select>
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Nom, n°, formation…" class="rounded-lg border-gray-300 dark:border-gray-700 dark:bg-surface-darker text-sm">
                 <button class="px-4 py-2 rounded-lg bg-primary-700 text-white text-sm font-semibold">Filtrer</button>
@@ -82,6 +83,7 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @php $badges = ['e_learning' => 'bg-sky-100 text-sky-700', 'en_ligne' => 'bg-violet-100 text-violet-700', 'presentiel' => 'bg-accent-100 text-accent-700']; @endphp
                     @foreach($certificats as $cert)
                     <tr class="border-b dark:border-gray-800 align-middle">
                         <td class="py-3 pr-3">
@@ -100,21 +102,21 @@
                         <td class="py-3 pr-3 max-w-xs">{{ $cert->intitule_formation }}</td>
                         <td class="py-3 pr-3"><span class="font-mono text-xs">{{ $cert->numero_affiche }}</span><br><a href="{{ route('certificat.verifier', $cert->code_verification) }}" target="_blank" class="font-mono text-xs text-accent-600 hover:underline">{{ $cert->code_verification }}</a></td>
                         <td class="py-3 pr-3">
-                            <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $cert->estPresentiel() ? 'bg-accent-100 text-accent-700' : 'bg-sky-100 text-sky-700' }}">{{ $cert->estPresentiel() ? 'Présentiel' : 'En ligne' }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $badges[$cert->mode] ?? $badges['e_learning'] }}">{{ $cert->modalite }}</span>
                             @unless($cert->is_public)<span class="block text-[11px] text-gray-400 mt-1">Masqué de la liste</span>@endunless
                         </td>
                         <td class="py-3 pr-3 whitespace-nowrap">{{ $cert->issued_at?->format('d/m/Y') }}</td>
                         <td class="py-3 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
                                 <a href="{{ route('admin.certificats.pdf', $cert) }}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-primary-700 text-white hover:bg-primary-600">PDF</a>
-                                @if($cert->estPresentiel())
+                                @if($cert->estManuel())
                                 <a href="{{ route('admin.certificats.edit', $cert) }}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-gray-800 hover:bg-gray-200">Modifier</a>
                                 @endif
                                 <form method="POST" action="{{ route('admin.certificats.visibilite', $cert) }}">
                                     @csrf @method('PATCH')
                                     <button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 dark:bg-gray-800 hover:bg-gray-200" title="Afficher / masquer dans la liste publique des certifiés">{{ $cert->is_public ? 'Masquer' : 'Afficher' }}</button>
                                 </form>
-                                @if($cert->estPresentiel() && auth()->user()->role === 'admin')
+                                @if($cert->estManuel() && auth()->user()->role === 'admin')
                                 <form method="POST" action="{{ route('admin.certificats.destroy', $cert) }}" onsubmit="return confirm('Supprimer définitivement ce certificat ? Il ne sera plus vérifiable.')">
                                     @csrf @method('DELETE')
                                     <button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50">Supprimer</button>

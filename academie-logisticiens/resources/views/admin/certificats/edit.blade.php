@@ -8,7 +8,7 @@
     <form method="POST" action="{{ route('admin.certificats.update', $certificat) }}" enctype="multipart/form-data" class="bg-white dark:bg-surface-dark rounded-xl p-6 shadow-sm space-y-5 mt-4">
         @csrf @method('PUT')
         <div class="flex flex-wrap items-center justify-between gap-2 border-b dark:border-gray-800 pb-3">
-            <h2 class="font-heading font-bold text-primary-700 dark:text-white">Certificat {{ $certificat->numero_affiche }} — présentiel</h2>
+            <h2 class="font-heading font-bold text-primary-700 dark:text-white">Certificat {{ $certificat->numero_affiche }} — {{ mb_strtolower($certificat->modalite) }}</h2>
             <a href="{{ route('certificat.verifier', $certificat->code_verification) }}" target="_blank" class="font-mono text-xs text-accent-600 hover:underline">Vérification : {{ $certificat->code_verification }}</a>
         </div>
         <h3 class="text-sm font-bold text-accent-600 uppercase tracking-wider">Formation suivie</h3>

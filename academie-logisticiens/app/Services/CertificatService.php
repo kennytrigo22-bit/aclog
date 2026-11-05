@@ -20,6 +20,7 @@ class CertificatService
             'user_id' => $user->id,
             'formation_id' => $formation->id,
             'score_obtenu' => $score,
+            'mode' => Certificat::MODE_E_LEARNING,
         ], $user->pays);
 
         NotificationInterne::create([
@@ -34,12 +35,14 @@ class CertificatService
     }
 
     /**
-     * Certificat d'un apprenant forme en presentiel (sans compte obligatoire) : meme numerotation et meme
-     * code de verification que les certificats en ligne, il apparait donc dans l'annuaire et se verifie par QR Code.
+     * Certificat genere par l'admin pour une formation en presentiel ou en ligne (sans compte obligatoire) :
+     * meme numerotation et meme code de verification que l'e-learning, il apparait donc dans l'annuaire et se verifie par QR Code.
      */
-    public function genererPresentiel(array $donnees): Certificat
+    public function genererManuel(array $donnees): Certificat
     {
-        return $this->creer(array_merge(['score_obtenu' => 100], $donnees, ['mode' => Certificat::MODE_PRESENTIEL]), $donnees['titulaire_pays'] ?? null);
+        $mode = in_array($donnees['mode'] ?? null, Certificat::MODES_MANUELS, true) ? $donnees['mode'] : Certificat::MODE_PRESENTIEL;
+
+        return $this->creer(array_merge(['score_obtenu' => 100], $donnees, ['mode' => $mode]), $donnees['titulaire_pays'] ?? null);
     }
 
     public function pdf(Certificat $certificat): \Barryvdh\DomPDF\PDF
