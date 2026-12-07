@@ -37,6 +37,27 @@
  if(w)w.onclick=function(){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(txt()),'_blank','noopener')};
  if(em)em.onclick=function(){location.href='mailto:'+MAIL+'?subject='+encodeURIComponent('Demande d\'information')+'&body='+encodeURIComponent(txt())};
 
+ /* ===== Galerie : carrousel (flèches + défilement automatique) et agrandissement des photos ===== */
+ document.querySelectorAll('[data-gal]').forEach(function(car){
+  var tr=car.querySelector('.gal-track'),prev=car.querySelector('.prev'),next=car.querySelector('.next'),pause=false;
+  function pas(){var it=tr.querySelector('.gal-it');return it?it.getBoundingClientRect().width+16:300}
+  function fin(){return tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4}
+  function nav(){prev.hidden=tr.scrollLeft<=4;next.hidden=fin()}
+  prev.onclick=function(){tr.scrollBy({left:-pas()})};
+  next.onclick=function(){tr.scrollBy({left:pas()})};
+  tr.addEventListener('scroll',nav,{passive:true});window.addEventListener('resize',nav);nav();
+  ['mouseenter','focusin','touchstart'].forEach(function(e){car.addEventListener(e,function(){pause=true},{passive:true})});
+  ['mouseleave','focusout'].forEach(function(e){car.addEventListener(e,function(){pause=false})});
+  car.addEventListener('play',function(){pause=true},true);
+  if(!RM)setInterval(function(){if(pause||document.hidden||tr.scrollWidth<=tr.clientWidth)return;tr.scrollTo({left:fin()?0:tr.scrollLeft+pas()})},4500);
+ });
+ var gbox=document.getElementById('gal-box');
+ if(gbox&&gbox.showModal){
+  document.querySelectorAll('.gal-zoom').forEach(function(b){b.addEventListener('click',function(){var im=gbox.querySelector('img');im.src=b.dataset.src;im.alt=b.dataset.titre||'';gbox.querySelector('p').textContent=b.dataset.titre||'';gbox.showModal()})});
+  gbox.querySelector('.gal-close').onclick=function(){gbox.close()};
+  gbox.addEventListener('click',function(e){if(e.target===gbox)gbox.close()});
+ }
+
  /* ===== Annuaire des certifiés : 5 premiers + « Voir plus », recherche instantanée ===== */
  document.querySelectorAll('.ann-c').forEach(function(box){
   var q=box.querySelector('.ann-q[data-live]'),rows=[].slice.call(box.querySelectorAll('tbody tr[data-s]')),none=box.querySelector('tr.ann-none'),more=box.querySelector('.ann-more'),N=5,ouvert=false;

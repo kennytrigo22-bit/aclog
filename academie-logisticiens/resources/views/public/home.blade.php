@@ -37,6 +37,8 @@
 <a class="hf dk" href="{{ route('formations.index') }}"><span class="n">02</span><span class="ic">🛃</span><h3>Douane, Transit &amp; CEMAC</h3><p>Régimes douaniers, SYDONIA World, classification tarifaire SH et transit inter-États.</p><span class="more">8 modules pratiques →</span></a>
 <a class="hf dk" href="{{ route('formations.index') }}"><span class="n">03</span><span class="ic">🌍</span><h3>Commerce International &amp; Fret</h3><p>Fret maritime et aérien, assurance cargo, crédit documentaire et Incoterms® 2020.</p><span class="more">5 modules internationaux →</span></a></div></div></div></section>
 
+@include('public.partials.galerie')
+
 @include('public.partials.temoignages')
 
 @include('public.partials.cta')

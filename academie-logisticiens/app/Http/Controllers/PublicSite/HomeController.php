@@ -17,6 +17,16 @@ class HomeController extends Controller
 
         $nbFormations = Catalogue::total($publiees);
 
-        return view('public.home', compact('aLaUne', 'nbFormations'));
+        $galerie = \App\Models\GalerieMedia::visibles()->limit(12)->get();
+        $galerieTotal = \App\Models\GalerieMedia::where('actif', true)->count();
+
+        return view('public.home', compact('aLaUne', 'nbFormations', 'galerie', 'galerieTotal'));
+    }
+
+    public function galerie()
+    {
+        $medias = \App\Models\GalerieMedia::visibles()->get();
+
+        return view('public.galerie', compact('medias'));
     }
 }

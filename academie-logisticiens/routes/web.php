@@ -9,6 +9,7 @@ Route::get('/', [PublicSite\HomeController::class, 'index'])->name('home');
 Route::get('/formations', [PublicSite\FormationController::class, 'index'])->name('formations.index');
 Route::get('/formations/{formation:slug}', [PublicSite\FormationController::class, 'show'])->name('formations.show');
 Route::view('/nos-services', 'public.services')->name('services');
+Route::get('/galerie', [PublicSite\HomeController::class, 'galerie'])->name('galerie');
 Route::get('/tests-de-niveau', [PublicSite\TestNiveauController::class, 'index'])->name('tests.index');
 Route::post('/tests-de-niveau/questions', [PublicSite\TestNiveauController::class, 'questions'])->middleware('throttle:40,1,tests-questions')->name('tests.questions');
 Route::post('/tests-de-niveau/soumettre', [PublicSite\TestNiveauController::class, 'soumettre'])->middleware('throttle:20,1,tests-soumettre')->name('tests.soumettre');
@@ -197,7 +198,13 @@ Route::middleware(['auth', 'role:admin,gestionnaire'])
         Route::delete('/test-niveau/questions/{question}', [\App\Http\Controllers\Admin\TestNiveauAdminController::class, 'destroyQuestion'])->name('test-niveau.questions.destroy');
         Route::get('/test-niveau/resultats', [\App\Http\Controllers\Admin\TestNiveauAdminController::class, 'resultats'])->name('test-niveau.resultats');
 
-        Route::get('/partenaires', [\App\Http\Controllers\Admin\PartenaireController::class, 'index'])->name('partenaires.index');
+        Route::get('/galerie', [\App\Http\Controllers\Admin\GalerieController::class, 'index'])->name('galerie.index');
+        Route::post('/galerie', [\App\Http\Controllers\Admin\GalerieController::class, 'store'])->name('galerie.store');
+        Route::patch('/galerie/{media}', [\App\Http\Controllers\Admin\GalerieController::class, 'update'])->name('galerie.update');
+        Route::patch('/galerie/{media}/visibilite', [\App\Http\Controllers\Admin\GalerieController::class, 'toggle'])->name('galerie.toggle');
+        Route::delete('/galerie/{media}', [\App\Http\Controllers\Admin\GalerieController::class, 'destroy'])->name('galerie.destroy');
+
+        Route::get('/partenaires',[\App\Http\Controllers\Admin\PartenaireController::class, 'index'])->name('partenaires.index');
         Route::post('/partenaires', [\App\Http\Controllers\Admin\PartenaireController::class, 'store'])->name('partenaires.store');
         Route::delete('/partenaires/{partenaire}', [\App\Http\Controllers\Admin\PartenaireController::class, 'destroy'])->name('partenaires.destroy');
         Route::patch('/partenaires/{partenaire}/toggle', [\App\Http\Controllers\Admin\PartenaireController::class, 'toggleActif'])->name('partenaires.toggle');

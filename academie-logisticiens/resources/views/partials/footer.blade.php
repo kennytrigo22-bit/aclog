@@ -5,7 +5,7 @@
 @foreach(collect($identifiantsLegaux)->filter() as $libelle => $valeur)
 <li><b>{{ $libelle }}</b> : {{ $valeur }}</li>
 @endforeach
-</ul></div><div><h4>Liens rapides</h4><ul><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('a-propos') }}">À Propos</a></li><li><a href="{{ route('formations.index') }}">Formations</a></li><li><a href="{{ route('services') }}">Nos Services</a></li><li><a href="{{ route('contact') }}">Contact</a></li></ul></div>
+</ul></div><div><h4>Liens rapides</h4><ul><li><a href="{{ route('home') }}">Accueil</a></li><li><a href="{{ route('a-propos') }}">À Propos</a></li><li><a href="{{ route('formations.index') }}">Formations</a></li><li><a href="{{ route('services') }}">Nos Services</a></li><li><a href="{{ route('galerie') }}">Galerie</a></li><li><a href="{{ route('contact') }}">Contact</a></li></ul></div>
 <div><h4>Nos domaines</h4><ul><li>Logistique &amp; Supply Chain</li><li>Commerce International</li><li>Douane &amp; Transit CEMAC</li><li>Transport &amp; Distribution</li></ul></div>
 
 <div><h4>Contact</h4><ul><li>4 Rue Abila, Talangai<br>Brazzaville, Congo</li><li>{{ $telContact }}</li><li>{{ $emailContact }}</li></ul></div></div>
