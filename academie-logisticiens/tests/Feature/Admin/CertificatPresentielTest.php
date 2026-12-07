@@ -41,7 +41,7 @@ class CertificatPresentielTest extends TestCase
             ->assertSee('storage/' . $c->titulaire_photo, false)->assertDontSee('La liste des étudiants certifiés sera publiée ici');
         $this->get('/annuaire-certifies?q=Clarisse')->assertOk()->assertSee('MOUKALA');
         $this->get(route('certificat.verifier', $c->code_verification))->assertOk()
-            ->assertSee('Certificat de fin de formation authentique')->assertSee('Clarisse MOUKALA')->assertSee('En présentiel');
+            ->assertSee('Certificat de fin de formation authentique')->assertSee('MOUKALA Clarisse')->assertSee('En présentiel');
 
         $pdf = $this->get(route('admin.certificats.pdf', $c));
         $pdf->assertOk();

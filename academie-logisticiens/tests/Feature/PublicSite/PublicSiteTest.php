@@ -113,9 +113,9 @@ class PublicSiteTest extends TestCase
         $this->certificat($pub, $f, ['is_public' => true]);
         $this->certificat($priv, $f, ['is_public' => false]);
 
-        $this->get('/annuaire-certifies')->assertOk()->assertSee('PublicPerson')->assertDontSee('PrivatePerson');
-        $this->get('/annuaire-certifies?q=Public')->assertOk()->assertSee('PublicPerson');
-        $this->get('/annuaire-certifies?q=Private')->assertOk()->assertDontSee('PrivatePerson');
+        $this->get('/annuaire-certifies')->assertOk()->assertSee('PUBLICPERSON')->assertDontSee('PRIVATEPERSON');
+        $this->get('/annuaire-certifies?q=Public')->assertOk()->assertSee('PUBLICPERSON');
+        $this->get('/annuaire-certifies?q=Private')->assertOk()->assertDontSee('PRIVATEPERSON');
     }
 
     public function test_certificate_verification_valid_and_invalid(): void
@@ -309,12 +309,36 @@ Ligne <2>"]);
         $u = $this->apprenant(['name' => 'Avatarperson', 'avatar' => 'avatars/a.jpg', 'pays' => 'Gabon']);
         app(\App\Services\CertificatService::class)->generer($u, $f, 88);
 
-        $this->get('/a-propos')->assertOk()->assertSee('Avatarperson')->assertSee('storage/avatars/a.jpg', false)
+        $this->get('/a-propos')->assertOk()->assertSee('AVATARPERSON')->assertSee('storage/avatars/a.jpg', false)
             ->assertSee('Gabon')->assertSee('Formation Annuaire');
     }
 
     public function test_annuaire_empty_state_matches_the_model(): void
     {
         $this->get('/a-propos')->assertOk()->assertSee('La liste des étudiants certifiés sera publiée ici');
+    }
+
+    public function test_annuaire_shows_five_certified_then_voir_plus(): void
+    {
+        $f = $this->formation();
+        foreach (range(1, 7) as $i) {
+            $this->certificat($this->apprenant(['name' => "Nom{$i}"]), $f, ['is_public' => true]);
+        }
+
+        $html = $this->get('/a-propos')->assertOk()->assertSee('Voir plus (2)')->getContent();
+        $this->assertSame(2, substr_count($html, 'class="ann-x"'), 'les certifies au-dela du 5e sont replies');
+
+        // Pas de bouton quand il y a 5 certifies ou moins
+        \App\Models\Certificat::latest('id')->limit(2)->get()->each->delete();
+        $this->get('/a-propos')->assertDontSee('Voir plus');
+    }
+
+    public function test_certificate_name_is_surname_uppercase_then_first_names(): void
+    {
+        $c = $this->certificat($this->apprenant(['name' => 'ambia', 'prenom' => 'DIDI CHANCE']), $this->formation(), ['is_public' => true]);
+
+        $this->assertSame('AMBIA Didi Chance', $c->nom_complet);
+        $this->get(route('certificat.verifier', $c->code_verification))->assertSee('AMBIA Didi Chance');
+        $this->get('/a-propos')->assertSee('<b>AMBIA</b>', false)->assertSee('Didi Chance');
     }
 }

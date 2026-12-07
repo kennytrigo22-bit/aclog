@@ -98,9 +98,16 @@ class Certificat extends Model
         return $this->titulaire_lieu_naissance ?: $this->user?->lieu_naissance;
     }
 
+    /** Ordre et casse officiels : NOM en majuscules, puis Prénoms en minuscules (initiales en majuscule). */
     public function getNomCompletAttribute(): string
     {
-        return trim(($this->prenom ? $this->prenom . ' ' : '') . mb_strtoupper($this->nom));
+        return trim(mb_strtoupper(trim($this->nom)) . ' ' . $this->prenom_affiche);
+    }
+
+    /** "DIDI-CHANCE" ou "didi chance" -> "Didi-Chance", "Didi Chance". */
+    public function getPrenomAfficheAttribute(): string
+    {
+        return mb_convert_case(mb_strtolower(trim($this->prenom)), MB_CASE_TITLE, 'UTF-8');
     }
 
     public function getInitialesAttribute(): string

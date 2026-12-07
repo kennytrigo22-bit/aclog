@@ -37,11 +37,18 @@
  if(w)w.onclick=function(){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(txt()),'_blank','noopener')};
  if(em)em.onclick=function(){location.href='mailto:'+MAIL+'?subject='+encodeURIComponent('Demande d\'information')+'&body='+encodeURIComponent(txt())};
 
- /* ===== Annuaire des certifiés : recherche instantanée ===== */
+ /* ===== Annuaire des certifiés : 5 premiers + « Voir plus », recherche instantanée ===== */
  document.querySelectorAll('.ann-c').forEach(function(box){
-  var q=box.querySelector('.ann-q[data-live]'),rows=[].slice.call(box.querySelectorAll('tbody tr[data-s]')),none=box.querySelector('tr.ann-none');
-  if(!q)return;
-  q.addEventListener('input',function(){var v=q.value.toLowerCase().trim(),k=0;rows.forEach(function(r){var ok=!v||r.getAttribute('data-s').indexOf(v)>-1;r.style.display=ok?'':'none';if(ok)k++});if(none)none.style.display=k?'none':''});
+  var q=box.querySelector('.ann-q[data-live]'),rows=[].slice.call(box.querySelectorAll('tbody tr[data-s]')),none=box.querySelector('tr.ann-none'),more=box.querySelector('.ann-more'),N=5,ouvert=false;
+  function maj(){
+   var v=q?q.value.toLowerCase().trim():'',k=0;
+   rows.forEach(function(r){var ok=!v||r.getAttribute('data-s').indexOf(v)>-1;r.classList.remove('ann-x');r.style.display=ok&&(v||ouvert||k<N)?'':'none';if(ok)k++});
+   if(none)none.style.display=k?'none':'';
+   if(more){more.hidden=!!v||rows.length<=N;more.textContent=ouvert?'Voir moins':'Voir plus ('+(rows.length-N)+')';more.setAttribute('aria-expanded',ouvert?'true':'false')}
+  }
+  if(more)more.addEventListener('click',function(){ouvert=!ouvert;maj();if(!ouvert)box.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})});
+  if(q)q.addEventListener('input',maj);
+  maj();
  });
 
  /* ===================== ÉLÉMENTS DYNAMIQUES ===================== */

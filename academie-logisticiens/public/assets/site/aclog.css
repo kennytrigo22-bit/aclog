@@ -450,3 +450,6 @@ h1,h2,h3,h4{overflow-wrap:anywhere}
 .soc .ch svg{width:21px;height:21px}
 .soc .ch:hover{background:#fff}
 .ann-md.el{background:#EDE7F8;color:#4B2E83}
+.ann-x{display:none}
+.ann-more{display:block;margin:18px auto 0}
+.ann-more[hidden]{display:none}
